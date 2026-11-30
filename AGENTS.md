@@ -164,6 +164,13 @@ Milestone due **2026-11-11** 23:59 PT (course Project Instructions, Fall 2026; c
 - [x] Activation hooks with `ego_mode` (`analysis/hooks.py`) and dissection code (`analysis/dissection.py`: rate-matched IoU + AP, signed units, permutation null, group bootstrap); tested on planted units and tiny graphs
 - [x] Dissection on trained synthetic runs (`scripts/slurm/dissect_synth.sbatch`, figures via `scripts/slurm/analyze_synth.sbatch`); rung × concept heatmaps, per-layer heatmaps, PR curves, degree baseline (`analysis/baselines.py`); written up in milestone report §5.2
 - [x] Milestone report (problem, data and processing, models, metrics, preliminary results): `docs/milestone_report.md`, PDF `docs/milestone_report.pdf` built with `scripts/build_milestone_pdf.sh` (2026-11-10). H2 ablation results are deliberately held for the final report
+- [x] H2 mean-ablation, 10 seeds, pre-registered t-tests with BH-FDR (`analysis/ablation.py`, `analysis/ablation_stats.py`): 90/220 significant (2026-11-10)
+- [x] AML per-pattern recall, 12 runs (`analysis/pattern_recall.py`; 2026-11-27)
+- [x] H3 TopK SAEs on synthetic, 50 runs, pre-registered test (`analysis/sae.py`): 0/54 significant, SAE latents below single neurons everywhere (2026-11-28)
+- [ ] Colab (checkpoints via a GitHub release) and Medium blog draft, due 2026-12-10
+- [ ] AML seeds 4-5 (8 GPU runs, job 2041182; AML table and per-pattern recall rerun automatically); then rerun `analysis/final_figures.py` with the 5-seed recall table
+- [ ] Exploratory SAE feature-splitting check (`analysis/sae_splitting.py`, job 2041196)
+- [ ] Queued, only if time remains after the Colab and blog: Ethereum phishing network (node classification, Egressy et al. report it). Needs the Kaggle download by the user, a loader + node task with neighbor sampling, and GPU training for 4 rungs × 3 seeds
 
 After the milestone: AML dissection, the exact-vs-batch ego experiment, cycle-length stratification, SAEs, ablations,
 probes, extra seeds. Then the blog figures and the Colab. The Ethereum check is the first thing to cut.

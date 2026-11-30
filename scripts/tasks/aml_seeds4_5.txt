@@ -1,0 +1,8 @@
+--config configs/aml_hi_small.yaml --rung R0 --seed 4
+--config configs/aml_hi_small.yaml --rung R1 --seed 4
+--config configs/aml_hi_small.yaml --rung R2 --seed 4
+--config configs/aml_hi_small.yaml --rung R3 --seed 4
+--config configs/aml_hi_small.yaml --rung R0 --seed 5
+--config configs/aml_hi_small.yaml --rung R1 --seed 5
+--config configs/aml_hi_small.yaml --rung R2 --seed 5
+--config configs/aml_hi_small.yaml --rung R3 --seed 5
