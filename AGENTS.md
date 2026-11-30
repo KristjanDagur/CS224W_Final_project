@@ -168,7 +168,7 @@ Milestone due **2026-11-11** 23:59 PT (course Project Instructions, Fall 2026; c
 - [x] AML per-pattern recall, 12 runs (`analysis/pattern_recall.py`; 2026-11-27)
 - [x] H3 TopK SAEs on synthetic, 50 runs, pre-registered test (`analysis/sae.py`): 0/54 significant, SAE latents below single neurons everywhere (2026-11-28)
 - [ ] Colab (checkpoints via a GitHub release) and Medium blog draft, due 2026-12-10
-- [ ] AML seeds 4-5 (8 GPU runs, job 2041182; AML table and per-pattern recall rerun automatically); then rerun `analysis/final_figures.py` with the 5-seed recall table
+- [x] AML seeds 4-5 (job 2041182): 5-seed AML table and per-pattern recall; final figures redrawn (2026-11-30)
 - [x] Exploratory SAE feature-splitting check (`analysis/sae_splitting.py`, job 2041196): latent probe recovers the concepts; degree cut into several thresholded latents (2026-11-29)
 - [ ] Ethereum phishing network (node classification): code ready (`data/eth.py`, `tasks/eth.py`, `configs/eth.yaml`), data on scratch; pipeline queued 2026-11-29 (`scripts/submit_eth.sh`: prepare 2042124 → 12 GPU runs 2042125 → table 2042126)
 

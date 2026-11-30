@@ -198,7 +198,7 @@ def main() -> None:
     p.add_argument("--ablation-summary", type=Path, default=a / "ablation_synth_10seeds_summary.csv")
     p.add_argument("--ablation-stats", type=Path, default=a / "ablation_synth_stats_10seeds.csv")
     p.add_argument("--sae-table", type=Path, default=a / "sae_synth_table_auroc.csv")
-    p.add_argument("--recall-table", type=Path, default=a / "pattern_recall_table_val_tuned.csv")
+    p.add_argument("--recall-table", type=Path, default=a / "pattern_recall_table_5seeds_val_tuned.csv")
     args = p.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     h2_ablation(args.ablation_summary, args.ablation_stats, args.out / "h2_ablation")
