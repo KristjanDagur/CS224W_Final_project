@@ -1,0 +1,20 @@
+# Ethereum phishing network (Egressy et al. Table 2, "ETH"); node classification.
+# Egressy do not report their ETH hyperparameters, so this reuses the AML settings
+# (IBM Multi-GNN model_settings.json "gin", see configs/aml_hi_small.yaml) unchanged: the two real
+# datasets then share one protocol, and nothing is tuned per rung or on test. Logged 2026-11-29.
+# Shared by every rung. Do not tune per rung.
+dataset: eth
+data_dir: data/processed/eth
+num_layers: 2
+hidden: 64
+final_dropout: 0.10527690625126304
+lr: 0.006213266113989207
+weight_decay: 0.0
+w_ce: [1.0000182882773443, 6.275014431494497]
+epochs: 100
+batch_size: 8192
+eval_batch_size: 8192
+num_neighbors: [100, 100]             # Egressy F.6 use 1000 per hop; 100 as for AML (compute), logged as a deviation
+ego_mode: batch                       # every seed account of a batch is marked (node analogue of IBM AddEgoIds)
+num_workers: 4
+runs_dir: runs

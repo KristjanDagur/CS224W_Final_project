@@ -1,4 +1,4 @@
-"""AML ladder results table: our runs next to Egressy et al. (2024) Table 2.
+"""Ladder results table for a real dataset (AML or ETH): our runs next to Egressy et al. (2024) Table 2.
 
 For each rung, over its seeds (mean ± sd, sd with ddof=1):
 
@@ -13,6 +13,8 @@ Usage::
 
     python -m amlinterp.analysis.aml_table --runs 'runs/amlhis_R?_L2_h64_s?' \\
         --stats data/processed/aml_hi_small/stats.json --out runs/analysis/aml_ladder_table
+    python -m amlinterp.analysis.aml_table --reference eth --runs 'runs/eth_R?_L2_h64_s?' \\
+        --stats data/processed/eth/stats.json --out runs/analysis/eth_ladder_table
 """
 
 from __future__ import annotations
@@ -27,6 +29,9 @@ import numpy as np
 
 EGRESSY_TABLE2 = {"R0": (28.70, 1.13), "R1": (46.79, 4.97), "R2": (56.85, 2.64), "R3": (57.15, 4.99)}
 """Egressy et al. (2024) Table 2, AML Small HI, minority-class F1 (%), mean ± sd over 5 seeds."""
+EGRESSY_ETH = {"R0": (26.92, 7.52), "R1": (36.86, 8.12), "R2": (42.51, 7.16), "R3": (42.86, 2.53)}
+"""Egressy et al. (2024) Table 2, ETH (phishing accounts), minority-class F1 (%), mean ± sd over 5 seeds."""
+REFERENCES = {"aml": EGRESSY_TABLE2, "eth": EGRESSY_ETH}
 RUNG_NAMES = {"R0": "GIN", "R1": "+reverse MP", "R2": "+ports", "R3": "+ego IDs"}
 
 
@@ -39,7 +44,7 @@ def load_runs(patterns: list[str]) -> dict[str, list[dict]]:
             continue
         cfg = json.loads((d / "config.json").read_text())
         m = json.loads((d / "metrics.json").read_text())
-        thr = json.loads((d / "thresholds.json").read_text())["laundering"]
+        thr = next(iter(json.loads((d / "thresholds.json").read_text()).values()))  # the one label
         by_rung.setdefault(cfg["rung"], []).append({
             "seed": cfg["seed"], "run_id": m["run_id"], "best_epoch": m["best_epoch"],
             "f1": m["test"]["mean_f1"], "f1_tuned": m["test_tuned"]["mean_f1"], "threshold": thr,
@@ -55,11 +60,11 @@ def _ms(x: list[float]) -> str:
     return f"{a.mean():.2f} ± {a.std(ddof=1):.2f}" if len(a) > 1 else f"{a.mean():.2f}"
 
 
-def build_table(by_rung: dict[str, list[dict]], random_ap: float) -> list[dict]:
+def build_table(by_rung: dict[str, list[dict]], random_ap: float, reference: dict = EGRESSY_TABLE2) -> list[dict]:
     """One row per rung with the reported columns (also used for the CSV)."""
     rows = []
     for rung, runs in by_rung.items():
-        ref = EGRESSY_TABLE2.get(rung)
+        ref = reference.get(rung)
         rows.append({
             "rung": f"{rung} {RUNG_NAMES.get(rung, '')}".strip(),
             "seeds": " ".join(str(r["seed"]) for r in runs),
@@ -84,25 +89,27 @@ def to_markdown(rows: list[dict], random_ap: float) -> str:
                      f"{r['tuned_thresholds']} | {r['test_pr_auc']} | {r['pr_auc_random']} |")
     lines.append("")
     lines.append("All values are percentages, i.e. ×100.")
-    lines.append("- **F1 @ 0.5** is laundering-class F1 when a transaction is flagged at P > 0.5. This is IBM's "
-                 "metric, the one Egressy Table 2 reports.")
+    lines.append("- **F1 @ 0.5** is minority-class F1 (laundering transactions or phishing accounts) when an item "
+                 "is flagged at P > 0.5. This is IBM's metric, the one Egressy Table 2 reports.")
     lines.append("- **F1 @ val-tuned thr.** uses each seed's cut-off maximizing validation F1. The picked "
                  "cut-offs are listed per seed.")
     lines.append(f"- **PR-AUC** is threshold-free. A random scorer gets the positive rate, {random_ap:.2f}, "
-                 "which is the test illicit ratio.")
+                 "which is the test illicit (or phishing) ratio.")
     return "\n".join(lines)
 
 
 def main() -> None:
     """CLI entry point; see the module docstring."""
-    p = argparse.ArgumentParser(description="AML ladder table vs Egressy Table 2.")
+    p = argparse.ArgumentParser(description="Ladder table (AML or ETH) vs Egressy Table 2.")
+    p.add_argument("--reference", choices=sorted(REFERENCES), default="aml", help="which Egressy column to compare with")
     p.add_argument("--runs", nargs="+", default=["runs/amlhis_R?_L2_h64_s?"], help="run directories (globs)")
     p.add_argument("--stats", type=Path, default=Path("data/processed/aml_hi_small/stats.json"))
     p.add_argument("--out", type=Path, default=Path("runs/analysis/aml_ladder_table"), help="output prefix")
     args = p.parse_args()
-    random_ap = 100 * json.loads(args.stats.read_text())["per_split"]["test"]["illicit_ratio"]
+    test = json.loads(args.stats.read_text())["per_split"]["test"]
+    random_ap = 100 * test.get("illicit_ratio", test.get("phishing_ratio"))
     by_rung = load_runs(args.runs)
-    rows = build_table(by_rung, random_ap)
+    rows = build_table(by_rung, random_ap, REFERENCES[args.reference])
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with open(args.out.with_suffix(".csv"), "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))

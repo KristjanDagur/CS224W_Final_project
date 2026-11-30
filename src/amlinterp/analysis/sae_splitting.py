@@ -144,7 +144,7 @@ def summarize(results: list[dict]) -> tuple[list[dict], str]:
 
 def plot_tuning(result: dict, path: Path) -> None:
     """Left: the best deg-in neuron's mean activation per in-degree. Right: firing rate of the most
-    degree-dependent SAE latents of one layer, sorted by preferred in-degree (feature splitting shows as a diagonal)."""
+    degree-dependent SAE latents of one layer, sorted by preferred in-degree (feature splitting shows as blocks)."""
     t = result["tuning"]
     labels = [str(b) for b in range(DEGREE_BINS - 1)] + [f"{DEGREE_BINS - 1}+"]
     fig, (a0, a1) = plt.subplots(1, 2, figsize=(9.2, 3.4), dpi=200, gridspec_kw={"width_ratios": [1, 1.5]})
@@ -179,8 +179,8 @@ def plot_tuning(result: dict, path: Path) -> None:
     cb = fig.colorbar(im, ax=a1, fraction=0.04, pad=0.02)
     cb.ax.tick_params(labelsize=6.5, colors=INK2, length=0)
     cb.outline.set_visible(False)
-    fig.suptitle(f"{result['run_id']}: one neuron tracks in-degree; SAE latents split it into bands "
-                 "(test split; exploratory)", fontsize=8.5, color=INK, x=0.01, ha="left")
+    fig.suptitle(f"{result['run_id']}: one neuron grows with in-degree; SAE latents cut it at "
+                 "different in-degrees (test split; exploratory)", fontsize=8.5, color=INK, x=0.01, ha="left")
     fig.tight_layout()
     fig.savefig(path.with_suffix(".png"), facecolor=SURFACE)
     fig.savefig(path.with_suffix(".pdf"), facecolor=SURFACE)

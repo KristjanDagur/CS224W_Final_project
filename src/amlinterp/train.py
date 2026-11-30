@@ -35,7 +35,8 @@ import yaml
 
 from amlinterp.models.gin import RUNGS, GINLadder
 
-TASKS = {"synth": "amlinterp.tasks.synthetic:SyntheticTask", "amlhis": "amlinterp.tasks.aml:AMLTask"}
+TASKS = {"synth": "amlinterp.tasks.synthetic:SyntheticTask", "amlhis": "amlinterp.tasks.aml:AMLTask",
+         "eth": "amlinterp.tasks.eth:ETHTask"}
 
 
 # --------------------------------------------------------------------------- setup helpers
