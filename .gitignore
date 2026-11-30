@@ -43,3 +43,4 @@ wandb/
 .vscode/
 .idea/
 .DS_Store
+/release/

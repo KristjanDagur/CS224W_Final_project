@@ -4,6 +4,11 @@
 CS224W (Stanford, Autumn 2026) final project, Project type 1 (Application). Solo project by Kristjan Egilsson.
 The full proposal is in [`proposal.pdf`](proposal.pdf).
 
+**Colab:** [`notebooks/amlinterp_colab.ipynb`](notebooks/amlinterp_colab.ipynb)
+([open in Colab](https://colab.research.google.com/github/KristjanDagur/CS224W_Final_project/blob/main/notebooks/amlinterp_colab.ipynb)).
+It downloads the trained checkpoints and result tables from the `v1.0` release (`results.tar.gz`, built with
+`scripts/make_release.sh`).
+
 ## Research question
 
 Egressy et al. (AAAI 2024) proved that three adaptations let a message-passing GNN detect any directed
@@ -82,7 +87,7 @@ scripts/submit.sh       sbatch + the cluster's partition/GPU flags
 scripts/slurm/          cluster-agnostic job scripts (job arrays over rung x seed)
 scripts/tasks/          task files: one train.py command line per array index
 tests/                  pytest: labelers vs brute force, ports vs IBM loop, subgraph == full-graph forward
-notebooks/              exploration + the final Colab
+notebooks/              the final Colab (amlinterp_colab.ipynb)
 docs/experiment_log.md  append-only log of every run and result
 data/                   NOT committed (raw/ and processed/)
 runs/                   NOT committed (checkpoints, logs, activations)
