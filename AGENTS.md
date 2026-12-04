@@ -170,7 +170,7 @@ Milestone due **2026-11-11** 23:59 PT (course Project Instructions, Fall 2026; c
 - [ ] Colab (checkpoints via a GitHub release) and Medium blog draft, due 2026-12-10
 - [x] AML seeds 4-5 (job 2041182): 5-seed AML table and per-pattern recall; final figures redrawn (2026-11-30)
 - [x] Exploratory SAE feature-splitting check (`analysis/sae_splitting.py`, job 2041196): latent probe recovers the concepts; degree cut into several thresholded latents (2026-11-29)
-- [ ] Ethereum phishing network (node classification): code ready (`data/eth.py`, `tasks/eth.py`, `configs/eth.yaml`), data on scratch; pipeline queued 2026-11-29 (`scripts/submit_eth.sh`: prepare 2042124 → 12 GPU runs 2042125 → table 2042126)
+- [x] Ethereum phishing network (node classification), 12 runs (job 2042125, 2026-12-04): R1-R3 above Egressy Table 2, R0 collapses on test (over-flags; per-split z-norm ruled out as cause by `scripts/eth_norm_check.py`). In the Colab and the release bundle
 
 After the milestone: AML dissection, the exact-vs-batch ego experiment, cycle-length stratification, SAEs, ablations,
 probes, extra seeds. Then the blog figures and the Colab. The Ethereum check is the first thing to cut.
