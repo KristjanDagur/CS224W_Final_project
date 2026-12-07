@@ -51,7 +51,7 @@ from sklearn.metrics import roc_auc_score
 from amlinterp.analysis.ablation import mean_ablation, random_unit_sets
 from amlinterp.analysis.hooks import load_run, protocol
 from amlinterp.analysis.sae import PRIMARY_K, _center_scale, _zscore, fit_sae, minority_ap, probe, sae_quality
-from amlinterp.train import seed_everything
+from amlinterp.train import build_model, seed_everything
 
 TOP_K = 5
 N_RANDOM = 20
@@ -249,12 +249,22 @@ def _concept_sets(cfg: dict, data: dict, C: dict) -> dict:
     return sets
 
 
-def analyse_run(run_dir: Path, out_dir: Path, seed: int = 0, n_train: int = N_TRAIN) -> dict:
-    """Stage 1 (H1, H3) and stage 2 (H2) for one run; resumable through files in ``out_dir``."""
+def analyse_run(run_dir: Path, out_dir: Path, seed: int = 0, n_train: int = N_TRAIN, untrained: int | None = None) -> dict:
+    """Stage 1 (H1, H3) and stage 2 (H2) for one run; resumable through files in ``out_dir``.
+
+    With ``untrained=i`` the run's architecture is scored at a random initialization (torch seed ``i``)
+    instead of its checkpoint, stage 1 only: the control for how much of H1 the architecture gives
+    before any training (exploratory, 2026-12-05). The result is named ``<run_id>_init<i>`` and
+    carries ``seed = i``.
+    """
     run_dir, out_dir = Path(run_dir), Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     cfg, task, model = load_run(run_dir, "cpu")
     name = cfg["run_id"]
+    if untrained is not None:
+        torch.manual_seed(untrained)
+        model = build_model(cfg, task).eval()   # BatchNorm keeps its initial running statistics
+        name = f"{name}_init{untrained}"
     stage1_path, means_path = out_dir / f"{name}.stage1.json", out_dir / f"{name}.means.pt"
     partial_path, final_path = out_dir / f"{name}.ablation_partial.json", out_dir / f"{name}.json"
     thr = float(next(iter(json.loads((run_dir / "thresholds.json").read_text()).values())))
@@ -340,7 +350,8 @@ def analyse_run(run_dir: Path, out_dir: Path, seed: int = 0, n_train: int = N_TR
                 selection[f"{g}:{c}"] = [f"h{l}:{u}" for l, u in units]
 
         stage1 = {
-            "run_id": name, "dataset": cfg["dataset"], "rung": cfg["rung"], "seed": cfg["seed"],
+            "run_id": name, "dataset": cfg["dataset"], "rung": cfg["rung"],
+            "seed": cfg["seed"] if untrained is None else untrained, "untrained_init": untrained,
             "num_layers": cfg["num_layers"], "hidden": hidden, "layers": layers,
             "protocol": {**protocol(cfg, task), "eval_seed": seed, "n_train_random": int(tr_rand.sum()),
                          "n_train_kept": int(len(tr_rand)), "select": "val, signed AUROC", "evaluate": "test",
@@ -358,6 +369,9 @@ def analyse_run(run_dir: Path, out_dir: Path, seed: int = 0, n_train: int = N_TR
         stage1_path.write_text(json.dumps(stage1, indent=1))
         del data, acts, h_tr, h_te
     stage1 = json.loads(stage1_path.read_text())
+    if untrained is not None:
+        final_path.write_text(json.dumps(stage1, indent=1))
+        return stage1
 
     # Stage 2 (H2): mean ablation on test with the RNG reseeded before every pass.
     means = torch.load(means_path, weights_only=False)
@@ -557,9 +571,10 @@ def main() -> None:
     p.add_argument("--summarize", type=Path, nargs="+")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--untrained", type=int, default=None, help="score a random initialization with this torch seed")
     a = p.parse_args()
     if a.run:
-        analyse_run(a.run, a.out, a.seed)
+        analyse_run(a.run, a.out, a.seed, untrained=a.untrained)
     if a.summarize:
         results = [json.loads(f.read_text()) for f in a.summarize if f.name.count(".") == 1]
         rows, tests = summarize(results), run_tests(results)

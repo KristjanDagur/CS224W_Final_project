@@ -80,6 +80,19 @@ def test_aml_end_to_end(aml_data_dir, tmp_path, small):
     assert set(tests) == {"h1", "h1_controls", "h2", "h3"}
     assert real._markdown(real.summarize([res]), tests).startswith("### AML")
 
+    # untrained control: stage 1 only, named and seeded by the init seed
+    unt = real.analyse_run(run_dir, tmp_path / "untrained", untrained=3)
+    assert unt["run_id"].endswith("_init3") and unt["seed"] == 3 and "ablation" not in unt
+    assert unt["pools"]["neuron"]["struct"] != res["pools"]["neuron"]["struct"]
+
+    # single-unit maps reuse the run's means and clean score; deltas line up with the H2 random sets
+    from amlinterp.analysis import unit_maps
+    maps = [unit_maps.unit_map(run_dir, layer, tmp_path / "maps", real_dir=tmp_path / "out") for layer in (1, 2)]
+    assert all(len(m["delta_f1"]) == 8 and np.array(m["val_auroc"]).shape == (8, 7) for m in maps)
+    assert np.array(maps[0]["val_auroc_pattern"]).shape == (8, 8)
+    row = unit_maps.summarize(maps, real_dir=tmp_path / "out")[0]
+    assert row["layers"] == 2 and "rho_randomset_vs_worst_single" in row
+
 
 def test_eth_end_to_end(tmp_path, small):
     from tests.test_eth import _fake_pickle
