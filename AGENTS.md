@@ -167,11 +167,12 @@ Milestone due **2026-11-11** 23:59 PT (course Project Instructions, Fall 2026; c
 - [x] H2 mean-ablation, 10 seeds, pre-registered t-tests with BH-FDR (`analysis/ablation.py`, `analysis/ablation_stats.py`): 90/220 significant (2026-11-10)
 - [x] AML per-pattern recall, 12 runs (`analysis/pattern_recall.py`; 2026-11-27)
 - [x] H3 TopK SAEs on synthetic, 50 runs, pre-registered test (`analysis/sae.py`): 0/54 significant, SAE latents below single neurons everywhere (2026-11-28)
-- [ ] Colab (checkpoints via a GitHub release) and Medium blog draft, due 2026-12-10
+- [x] Final Colab (real-data section, untrained control), README rewritten for outside readers, final figures (`analysis/final_figures.py`), results bundle rebuilt (2026-12-10). Medium blog: user
 - [x] AML seeds 4-5 (job 2041182): 5-seed AML table and per-pattern recall; final figures redrawn (2026-11-30)
 - [x] Exploratory SAE feature-splitting check (`analysis/sae_splitting.py`, job 2041196): latent probe recovers the concepts; degree cut into several thresholded latents (2026-11-29)
 - [x] Real-data H1-H3 (`analysis/concepts.py`, `analysis/real.py`; AML 5 seeds + ETH 3 pre-registered, ETH 5 post hoc): reverse-MP detectors confirmed (but present at init, untrained control), AML C2 at R3, H2 7/88, H3 0/88; single-unit maps (`analysis/unit_maps.py`): one degree unit carries most of the damage (2026-12-06)
 - [x] ETH seeds 4-5 (trained on CPU nodes: all FarmShare GPU nodes failed jobs on 2026-12-05), 5-seed ETH table
+- [x] Synthetic untrained control (`analysis/untrained_synth.py`): degree/fan detectors present at init, cycle/S-G/B-C learned only at R3 (2026-12-06)
 - [x] Ethereum phishing network (node classification), 12 runs (job 2042125, 2026-12-04): R1-R3 above Egressy Table 2, R0 collapses on test (over-flags; per-split z-norm ruled out as cause by `scripts/eth_norm_check.py`). In the Colab and the release bundle
 
 After the milestone: AML dissection, the exact-vs-batch ego experiment, cycle-length stratification, SAEs, ablations,

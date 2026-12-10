@@ -1,5 +1,8 @@
 # Handoff: Sherlock → FarmShare (2026-11-09)
 
+> **Historical note (2026-12-10).** This file records a mid-project move between two clusters and is kept for
+> provenance only. Nothing in it is needed to understand or rerun the project; start from `README.md`.
+
 Written by the Sherlock agent for the agent on FarmShare. It covers only what is **new since the FarmShare
 commit `dbb71a6` ("checkpoint", 2026-11-08 21:20)**. Everything before that is already in the repo and
 in `docs/experiment_log.md`.
